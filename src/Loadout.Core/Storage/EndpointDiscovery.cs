@@ -27,19 +27,39 @@ public static class EndpointDiscovery
         var failures = new List<Exception>();
         foreach (var file in files)
         {
+            var temp = file + ".tmp";
             try
             {
-                var temp = file + ".tmp";
                 File.WriteAllText(temp, json);
-                File.Move(temp, file, overwrite: true);
+                MoveWithRetry(temp, file);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 failures.Add(ex);
+                try { File.Delete(temp); }
+                catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) { /* leave it */ }
             }
         }
 
         return failures;
+    }
+
+    // A reader that has the file open (without delete sharing) blocks the replace for a moment. Try a few
+    // times before giving up; the last failure is reported.
+    private static void MoveWithRetry(string temp, string file)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(temp, file, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < 5 && ex is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(50 * attempt);
+            }
+        }
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using Loadout.Core.Storage;
 
 namespace Loadout.App;
@@ -30,9 +31,16 @@ internal static class RuntimeInfo
     public static IReadOnlyList<string> ReadUrls()
     {
         var urls = EndpointDiscovery.ReadUrls(LoadoutPaths.EndpointFilesToRead(), FindProcess).ToList();
-        var configured = $"http://127.0.0.1:{LaunchOptions.Parse([]).Port}";
+        var configured = $"http://127.0.0.1:{ConfiguredPort()}";
         if (!urls.Contains(configured)) urls.Add(configured);
         return urls;
+    }
+
+    // config.json can be mid-swap while the host saves it; then the default port has to do.
+    private static int ConfiguredPort()
+    {
+        try { return LaunchOptions.Parse([]).Port; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return LaunchOptions.DefaultPort; }
     }
 
     /// <summary>Removes the discovery files this process wrote; a file another host wrote since stays.</summary>
@@ -44,7 +52,7 @@ internal static class RuntimeInfo
         {
             using var process = Process.GetProcessById(id);
             if (process.HasExited) return null;
-            return new RunningProcess(process.ProcessName, new DateTimeOffset(process.StartTime));
+            return RunningProcess.FromLocalStart(process.ProcessName, process.StartTime, TimeZoneInfo.Local);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {

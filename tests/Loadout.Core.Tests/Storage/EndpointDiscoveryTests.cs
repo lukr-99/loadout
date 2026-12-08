@@ -144,6 +144,44 @@ public sealed class EndpointDiscoveryTests : IDisposable
     }
 
     [Fact]
+    public void A_failed_replace_leaves_no_temporary_file()
+    {
+        var target = PathOf("endpoint.json");
+        Directory.CreateDirectory(target); // a folder in the way: the move can never succeed
+
+        var failures = EndpointDiscovery.Publish([target], EndpointRecord.ForLoopback(8790, 1, null, Written));
+
+        Assert.Single(failures);
+        Assert.False(File.Exists(target + ".tmp"));
+    }
+
+    [Fact]
+    public void A_start_time_in_the_repeated_hour_takes_the_earlier_instant()
+    {
+        // Central Europe, 2026-10-25: 02:30 local happens twice, at 00:30 and at 01:30 UTC.
+        var zone = TimeZoneInfo.CreateCustomTimeZone("test-cet", TimeSpan.FromHours(1), "test", "test", "test",
+        [
+            TimeZoneInfo.AdjustmentRule.CreateAdjustmentRule(DateTime.MinValue.Date, DateTime.MaxValue.Date, TimeSpan.FromHours(1),
+                TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 2, 0, 0), 3, 5, DayOfWeek.Sunday),
+                TimeZoneInfo.TransitionTime.CreateFloatingDateRule(new DateTime(1, 1, 1, 3, 0, 0), 10, 5, DayOfWeek.Sunday)),
+        ]);
+
+        var process = RunningProcess.FromLocalStart("Loadout", new DateTime(2026, 10, 25, 2, 30, 0, DateTimeKind.Local), zone);
+
+        Assert.Equal(new DateTimeOffset(2026, 10, 25, 0, 30, 0, TimeSpan.Zero), process.StartedAt.ToUniversalTime());
+        // The file written right after that start still counts as live.
+        Assert.True(EndpointDiscovery.IsLive(EndpointRecord.ForLoopback(1, 10, null, process.StartedAt.AddSeconds(1)), process));
+    }
+
+    [Fact]
+    public void An_ordinary_local_start_time_converts_exactly()
+    {
+        var process = RunningProcess.FromLocalStart("Loadout", new DateTime(2026, 12, 8, 10, 36, 26), TimeZoneInfo.Utc);
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 8, 10, 36, 26, TimeSpan.Zero), process.StartedAt);
+    }
+
+    [Fact]
     public void Withdraw_deletes_only_the_files_this_process_wrote()
     {
         var mine = Write("new.json", Record(8790, 10));
