@@ -15,6 +15,8 @@ public sealed class ApiEndpointsTests
         var health = await api.Client.GetFromJsonAsync<JsonElement>("/api/health");
 
         Assert.Equal("ok", health.GetProperty("status").GetString());
+        Assert.Equal(Environment.ProcessId, health.GetProperty("pid").GetInt32());
+        Assert.True(Loadout.App.Integration.RunningInstance.IsLoadoutHealth(health));
         Assert.Equal(6, health.GetProperty("profiles").GetInt32());
     }
 

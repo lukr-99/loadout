@@ -21,6 +21,7 @@ public static class ApiEndpoints
         {
             status = "ok",
             version = typeof(ApiEndpoints).Assembly.GetName().Version?.ToString(),
+            pid = Environment.ProcessId,
             dataDirectory = LoadoutPaths.DataDirectory,
             profiles = profiles.GetAll().Count,
             baseActions = baseStore.Load().Actions.Count,
