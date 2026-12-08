@@ -20,7 +20,8 @@ public sealed class RunningInstance
     /// <summary>Returns the running instance if endpoint.json points at a live host, else null.</summary>
     public static RunningInstance? Discover()
     {
-        // The new discovery file first, then the deprecated one; a dead entry falls through to the next.
+        // The new discovery file first, then the deprecated one, then the configured port; a dead entry falls
+        // through to the next. /api/health confirms the host before anything is sent to it.
         foreach (var url in RuntimeInfo.ReadUrls())
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var baseAddress)) continue;
@@ -28,10 +29,10 @@ public sealed class RunningInstance
             try
             {
                 using var http = new HttpClient { BaseAddress = baseAddress, Timeout = TimeSpan.FromSeconds(2) };
-                var health = http.GetAsync("/api/health").GetAwaiter().GetResult();
-                if (health.IsSuccessStatusCode) return new RunningInstance(baseAddress);
+                var health = http.GetFromJsonAsync<JsonElement>("/api/health").GetAwaiter().GetResult();
+                if (IsLoadoutHealth(health)) return new RunningInstance(baseAddress);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException)
             {
                 // Stale endpoint.json (the app is not actually running); try the next one.
             }
@@ -39,6 +40,13 @@ public sealed class RunningInstance
 
         return null; // not running: fall back to a direct write
     }
+
+    /// <summary>Whether a /api/health answer comes from a Loadout host (and not some other server on the port).</summary>
+    public static bool IsLoadoutHealth(JsonElement health) =>
+        health.ValueKind == JsonValueKind.Object &&
+        health.TryGetProperty("status", out var status) && status.ValueKind == JsonValueKind.String &&
+        status.GetString() == "ok" &&
+        health.TryGetProperty("dataDirectory", out _);
 
     /// <summary>Fetches the destinations the window offers - the base, then every profile - from the running instance.</summary>
     public IReadOnlyList<RegistrationChoice> GetChoices()

@@ -332,7 +332,7 @@ internal static class Program
         {
             var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient(UpdatesHttpClient);
             return new UpdateCoordinator(
-                new GitHubReleaseSource(http, "lukr-99", "startup-profiles",
+                new GitHubReleaseSource(http, "lukr-99", "loadout",
                     name => name.StartsWith("Loadout-Setup-", StringComparison.OrdinalIgnoreCase) &&
                             name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)),
                 http, AppVersion, sp.GetRequiredService<IConfigStore>(), StartInstaller,

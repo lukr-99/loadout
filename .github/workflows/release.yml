@@ -68,7 +68,7 @@ jobs:
           ./tools/sign-windows-artifacts.ps1
           -Path 'publish/Loadout*.exe'
           -Description 'Loadout'
-          -DescriptionUrl 'https://github.com/lukr-99/startup-profiles'
+          -DescriptionUrl 'https://github.com/lukr-99/loadout'
 
       - name: Install Inno Setup
         shell: pwsh
@@ -91,7 +91,7 @@ jobs:
           ./tools/sign-windows-artifacts.ps1
           -Path 'installer/dist/Loadout-Setup-*.exe'
           -Description 'Loadout Setup'
-          -DescriptionUrl 'https://github.com/lukr-99/startup-profiles'
+          -DescriptionUrl 'https://github.com/lukr-99/loadout'
 
       - name: Package
         shell: pwsh

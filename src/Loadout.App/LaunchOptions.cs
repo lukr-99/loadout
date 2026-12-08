@@ -6,7 +6,8 @@ namespace Loadout.App;
 /// <summary>Parsed command-line options for the host.</summary>
 internal sealed record LaunchOptions(int Port, bool Headless, string[] RawArgs)
 {
-    private const int FallbackPort = 8790;
+    /// <summary>The API port when config.json and the command line name none.</summary>
+    public const int DefaultPort = 8790;
 
     public static LaunchOptions Parse(string[] args)
     {
@@ -30,7 +31,7 @@ internal sealed record LaunchOptions(int Port, bool Headless, string[] RawArgs)
 
     private static int ResolveDefaultPort()
     {
-        var configured = new ConfigStore().GetValueOrDefault("port", FallbackPort.ToString(CultureInfo.InvariantCulture));
-        return int.TryParse(configured, CultureInfo.InvariantCulture, out var p) ? p : FallbackPort;
+        var configured = new ConfigStore().GetValueOrDefault("port", DefaultPort.ToString(CultureInfo.InvariantCulture));
+        return int.TryParse(configured, CultureInfo.InvariantCulture, out var p) ? p : DefaultPort;
     }
 }

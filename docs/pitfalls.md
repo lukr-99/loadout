@@ -19,6 +19,24 @@ came from a tool or platform trap. Put new entries at the top, in this shape:
 A pitfall that could hit another repository is also reported to CodePrint. CodePrint's
 `docs/pitfalls/README.md` explains how.
 
+## Agents in a packaged app read an old endpoint.json
+
+- Symptom: an agent reads `%APPDATA%\StartupProfiles\endpoint.json`, gets a port nobody listens on (8791,
+  pid 7460, from October), and cannot connect. The app runs fine on 8790, and the real file says so.
+- Cause: the Claude desktop app is an MSIX package. Every process it starts (agent shells, `dotnet run`
+  dev builds) sees a private copy of `%APPDATA%`: writes go to
+  `%LOCALAPPDATA%\Packages\<package>\LocalCache\Roaming\...`, and those files hide the real ones from every
+  later process in the package. A dev build run from a Claude session once wrote the copy; the installed
+  app, started at login outside the package, keeps writing the real file that agents never see. The same
+  happens to data: a dev build started from Claude migrates and edits a private copy, not your data.
+- Fix: readers check the pid in the file (alive, a `Loadout` or `StartupProfiles` process, started before
+  the file was written) and fall back to the configured port and `/api/health`. The skill does the same
+  with `Get-NetTCPConnection`. To see the real files from inside the package, start the reader through
+  WMI (`Invoke-CimMethod Win32_Process -MethodName Create`), which runs outside it. Delete the stale
+  private copy under `LocalCache\Roaming` once you know nothing in it is needed.
+- Closed off by: `EndpointDiscoveryTests` (pid, name and start-time checks), `RunningInstanceTests`.
+- Seen: 2026-12-08, Startup Profiles 0.2.0 on the owner's PC, fixed in 0.3.0.
+
 ## An empty data folder created too early blocks the data migration
 
 - Symptom: after the rename to Loadout, the app starts with no profiles although `%APPDATA%\StartupProfiles`

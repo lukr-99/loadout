@@ -630,7 +630,7 @@
                   <TextBlock Text="Check once a day" Style="{StaticResource App.SettingTitle}" />
                   <TextBlock Style="{StaticResource App.SettingHint}">
                     <Run Text="Or download it yourself from the" />
-                    <Hyperlink NavigateUri="https://github.com/lukr-99/startup-profiles/releases" RequestNavigate="OnOpenLink"
+                    <Hyperlink NavigateUri="https://github.com/lukr-99/loadout/releases" RequestNavigate="OnOpenLink"
                                Foreground="{DynamicResource App.Accent}">release page</Hyperlink><Run Text="." />
                   </TextBlock>
                 </StackPanel>
