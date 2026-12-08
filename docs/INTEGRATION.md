@@ -37,22 +37,23 @@ It never silently adds itself.
 library and nothing is started anywhere, so the user can drag it into a profile whenever they want.
 Every registration goes through the library, so an app added to a profile is editable in one place.
 
-## Transport (proposed)
+## Transport
 
-Prefer a Windows-native custom protocol:
+A Windows-native custom protocol:
 
 ```
 loadout://register?appId=...&name=...&target=...&icon=...&args=...&publisher=...&suggestedProfile=...
 ```
 
-and/or a small CLI:
+and a small CLI:
 
 ```
 Loadout.exe register --app-id ... --name ... --target ... [--icon ...] [--args ...] \
                              [--publisher ...] [--suggested-profile Dev] [--supports-minimized]
 ```
 
-The exact transport can change; the conceptual contract below should stay stable.
+Both are implemented (see [Implementation](#implementation)). The conceptual contract below should
+stay stable even if a transport changes.
 
 ## Registration metadata
 

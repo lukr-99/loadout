@@ -14,7 +14,8 @@ belong to a dev session.
 > it in place, and on the first start your profiles, library and settings are copied from
 > `%APPDATA%\StartupProfiles` to `%APPDATA%\Loadout`. The old folder is kept. Old `startupprofiles://`
 > links and agents that read the old `endpoint.json` keep working for now. See the
-> [changelog](CHANGELOG.md). The GitHub repository is still `lukr-99/startup-profiles`.
+> [changelog](CHANGELOG.md). The GitHub repository moved from `lukr-99/startup-profiles` to
+> `lukr-99/loadout`; old links redirect.
 
 Only this launcher runs at login. Right after you sign in it shows a small, fast, modern
 selector:
@@ -94,8 +95,8 @@ Full write-up: [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Integration contract
 
 Other applications can *ask* to be added to a profile - they never add themselves. The
-requesting app supplies metadata (id, name, launch target, icon, suggested profile); Startup
-Profiles owns the confirmation UI and all configuration authority. Transport is a Windows
+requesting app supplies metadata (id, name, launch target, icon, suggested profile); Loadout
+owns the confirmation UI and all configuration authority. Transport is a Windows
 custom protocol (`loadout://register?...`) and/or a CLI (`Loadout.exe register ...`).
 
 For CodePrint-generated Windows apps this shows up as an optional
@@ -103,6 +104,14 @@ For CodePrint-generated Windows apps this shows up as an optional
 when Loadout is not installed.
 
 Contract details: [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+## Local API and agent skill
+
+While it runs, Loadout serves a loopback-only HTTP API on `http://127.0.0.1:8790` (change the port
+with `"port"` in `%APPDATA%\Loadout\config.json`, or `--port <n>`). It writes the live URL and its
+process id to `%APPDATA%\Loadout\endpoint.json` and removes the file when it exits. Agents should check
+that pid before they trust the file. The bundled Claude skill (`skills/loadout`) does that and knows
+the endpoints. Details: [docs/API.md](docs/API.md).
 
 ## Requirements
 
@@ -118,15 +127,15 @@ Contract details: [docs/INTEGRATION.md](docs/INTEGRATION.md).
 Build and run from source:
 
 ```powershell
-git clone https://github.com/lukr-99/startup-profiles.git
-cd startup-profiles
+git clone https://github.com/lukr-99/loadout.git
+cd loadout
 dotnet build Loadout.slnx
 dotnet test Loadout.slnx
 dotnet run --project src/Loadout.App
 ```
 
 Or install it for the current user (no elevation) with the installer from the
-[latest release](https://github.com/lukr-99/startup-profiles/releases/latest), or build one with
+[latest release](https://github.com/lukr-99/loadout/releases/latest), or build one with
 `.\installer\build-installer.ps1` (needs Inno Setup 6). It installs to
 `%LOCALAPPDATA%\Programs\Loadout`, starts at login, registers the `loadout://` protocol,
 installs the Claude agent skill, and on a first install offers to take over Windows startup (below).

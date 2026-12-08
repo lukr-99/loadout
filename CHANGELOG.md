@@ -32,6 +32,15 @@ release is a Git tag `vX.Y.Z` that matches it.
   screen. A long status message is trimmed instead of widening the window.
 - Launcher tiles use one Segoe Fluent Icons style, picked by the profile's id or icon key, with the
   emoji or the name's initial as a fallback.
+- Agents no longer follow a stale `endpoint.json`. A reader trusts the file only when its `pid` is a
+  running Loadout (or Startup Profiles) process that started before the file was written, then falls
+  back to the configured port, and checks `/api/health` before it uses the URL. The app writes the file
+  in one step, logs a failed write to error.log, and on exit deletes only a file that names itself.
+  `/api/health` now reports the app's `pid`. The cause on one PC: an agent shell inside the Claude
+  desktop app (an MSIX package) saw a private copy of `%APPDATA%` that an old dev build had written.
+- Docs and the agent skill match the app: the default port (8790) and how to change it, the discovery
+  file's fields and how to tell it is stale, and the request and response bodies. The repository is
+  now `lukr-99/loadout`; links and the in-app updater use the new name (old links redirect).
 
 ## [0.2.0] - 2026-10-02
 
