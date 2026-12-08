@@ -14,7 +14,7 @@
          (see .github/workflows/release.yml); otherwise builds use VersionPrefix. Debug builds carry a
          -dev suffix so a locally-run instance is unmistakable from an installed release, while
          AssemblyVersion stays numeric (VersionPrefix) for clean comparisons. -->
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>0.3.0</VersionPrefix>
     <VersionSuffix Condition="'$(Configuration)' == 'Debug'">dev</VersionSuffix>
   </PropertyGroup>
 </Project>
