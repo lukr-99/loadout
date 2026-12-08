@@ -30,7 +30,8 @@ it as live only when all of these hold:
 
 1. A process with id `pid` exists, and its name is `Loadout` (or `StartupProfiles`, the old name).
 2. That process started no later than `startedAt` (otherwise the pid was reused).
-3. `GET <url>/api/health` answers with `"status": "ok"`, and its `pid` matches.
+3. `GET <url>/api/health` answers with `"status": "ok"`, and if it returns a `pid` (0.3.0 and later),
+   that `pid` matches.
 
 Read the new path first, then the old one. If neither is live, find the port from the process instead
 (`Get-NetTCPConnection -State Listen -OwningProcess (Get-Process Loadout).Id`), or try the default port.
@@ -45,7 +46,8 @@ The skill in `skills/loadout` does exactly this.
 
 All request and response bodies are JSON, camelCase, with enums as camelCase strings and durations as
 `"hh:mm:ss"` strings. Operation endpoints return `{ "ok": bool, "output": string?, "error": string? }`;
-a request the API rejects gets 400 with the same shape and an `error`.
+a request the API rejects gets 400 (or 409 for a profile id that exists) with the same shape and an
+`error`. An unknown id gets 404 with no body.
 
 ## Endpoints
 

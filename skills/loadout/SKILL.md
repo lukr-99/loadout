@@ -29,6 +29,7 @@ $URL = $null
 foreach ($file in "$env:APPDATA\Loadout\endpoint.json", "$env:APPDATA\StartupProfiles\endpoint.json") {
     if (-not (Test-Path $file)) { continue }
     $info = Get-Content $file -Raw | ConvertFrom-Json
+    if (-not $info.pid -or -not $info.startedAt) { continue }
     $proc = Get-Process -Id $info.pid -ErrorAction SilentlyContinue
     if ($proc -and $names -contains $proc.ProcessName -and
         $proc.StartTime.ToUniversalTime() -le ([datetimeoffset]$info.startedAt).UtcDateTime.AddSeconds(2)) {
