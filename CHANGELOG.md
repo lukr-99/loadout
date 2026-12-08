@@ -5,6 +5,8 @@ release is a Git tag `vX.Y.Z` that matches it.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 - **Startup Profiles is now Loadout.** The exe is `Loadout.exe`, the install folder is
   `%LOCALAPPDATA%\Programs\Loadout`, and the installer is `Loadout-Setup-<version>.exe`. Installing
   it over Startup Profiles upgrades in place: the old program folder, Start Menu shortcut and agent
