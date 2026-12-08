@@ -9,7 +9,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Authors>lukr-99</Authors>
     <Copyright>Copyright (c) 2026 lukr-99</Copyright>
-    <RepositoryUrl>https://github.com/lukr-99/startup-profiles</RepositoryUrl>
+    <RepositoryUrl>https://github.com/lukr-99/loadout</RepositoryUrl>
     <!-- Single source of truth for the version. Release CI stamps the git tag via -p:Version=<tag>
          (see .github/workflows/release.yml); otherwise builds use VersionPrefix. Debug builds carry a
          -dev suffix so a locally-run instance is unmistakable from an installed release, while

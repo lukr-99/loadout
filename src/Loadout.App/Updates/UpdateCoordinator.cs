@@ -18,7 +18,7 @@ namespace Loadout.App.Updates;
 public sealed class UpdateCoordinator : ObservableObject
 {
     /// <summary>The release page, the manual download path when the updater cannot help.</summary>
-    public const string ReleasesPage = "https://github.com/lukr-99/startup-profiles/releases";
+    public const string ReleasesPage = "https://github.com/lukr-99/loadout/releases";
 
     /// <summary>Arguments for a silent upgrade; the installer relaunches the app when it is done.</summary>
     public const string InstallerArguments = "/SILENT /SUPPRESSMSGBOXES /NORESTART";

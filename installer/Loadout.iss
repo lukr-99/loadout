@@ -10,7 +10,7 @@
 #define OldAppFolderName "StartupProfiles"
 #define MyAppProcessName "Loadout"
 #define MyArtifactName "Loadout"
-#define MyAppUrl "https://github.com/lukr-99/startup-profiles"
+#define MyAppUrl "https://github.com/lukr-99/loadout"
 
 #ifndef MyAppVersion
   #error MyAppVersion must be supplied by build-installer.ps1

@@ -31,7 +31,7 @@ public static class AboutInfo
         new("GitHub", "lukr-99", "https://github.com/lukr-99");
 
     public static readonly AboutLink Issues =
-        new("Issues", "Report or suggest", "https://github.com/lukr-99/startup-profiles/issues");
+        new("Issues", "Report or suggest", "https://github.com/lukr-99/loadout/issues");
 
     public static IReadOnlyList<AboutLink> Links { get; } = [Instagram, GitHub, Issues];
 
@@ -56,6 +56,6 @@ public static class AboutInfo
         new("Version", version),
         new("Licence", LicenceName),
         new("Platform", "Windows, .NET 10"),
-        new("Source", "github.com/lukr-99/startup-profiles"),
+        new("Source", "github.com/lukr-99/loadout"),
     ];
 }

@@ -13,7 +13,7 @@ public sealed class AboutInfoTests
     [Fact]
     public void TheLinks_AreInstagramGitHubAndTheIssuesPage() =>
         Assert.Equal(
-            ["https://www.instagram.com/lukas9krejci/", "https://github.com/lukr-99", "https://github.com/lukr-99/startup-profiles/issues"],
+            ["https://www.instagram.com/lukas9krejci/", "https://github.com/lukr-99", "https://github.com/lukr-99/loadout/issues"],
             AboutInfo.Links.Select(l => l.Url));
 
     [Fact]

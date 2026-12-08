@@ -7,7 +7,7 @@ Loadout is pre-release (0.x); only the latest `main` receives fixes.
 ## Reporting
 
 Report suspected vulnerabilities privately to the maintainer via a GitHub security advisory on
-`lukr-99/startup-profiles`. Do not open a public issue describing an active vulnerability.
+`lukr-99/loadout`. Do not open a public issue describing an active vulnerability.
 
 ## Trust boundaries
 
